@@ -2,14 +2,21 @@
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { ScalarComponent } from "@scalar/astro";
 
-import { ENV } from "../constants";
+interface Props {
+  /** Ruta pública del spec OpenAPI (mismo origen, sin CORS). */
+  specUrl: string;
+  /** Título de la página (pestaña del navegador; la franja se oculta por CSS). */
+  title: string;
+  /** URL del API para el playground; sin ella, Scalar usa la del spec. */
+  server?: string;
+}
 
-const apiServer = ENV.APPAPI_URL;
+const { specUrl, title, server } = Astro.props;
 ---
 
 <StarlightPage
   frontmatter={{
-    title: "",
+    title,
     template: "splash",
     // La referencia no navega como un doc: sin botones prev/next.
     prev: false,
@@ -20,8 +27,8 @@ const apiServer = ENV.APPAPI_URL;
   <ScalarComponent
     renderMode="client"
     configuration={{
-      sources: [{ url: "/openapi.json", agent: { disabled: true } }],
-      servers: apiServer ? [{ url: apiServer }] : undefined,
+      sources: [{ url: specUrl, agent: { disabled: true } }],
+      servers: server ? [{ url: server }] : undefined,
       hideDarkModeToggle: true,
       showDeveloperTools: 'never',
       theme: "saturn", 

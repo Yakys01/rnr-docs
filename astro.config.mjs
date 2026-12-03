@@ -29,6 +29,7 @@ export default defineConfig({
     "/mcp/obtener-convocatorias/": "/mcp/get-tenders/",
     "/docs/autenticacion/": "/docs/authentication/",
     "/docs/primeros-pasos/": "/docs/first-steps/",
+    "/reference/": "/data/reference/",
   },
   server: { port: ENV.PORT },
   // Passthrough evita la dependencia nativa `sharp`: la media del hero es SVG y
@@ -88,7 +89,20 @@ export default defineConfig({
             { label: "Obtener convocatorias", link: "/mcp/get-tenders/" },
           ],
         },
-        { label: "Apis Referencia", link: "/reference/" },
+        {
+          label: "Api Datos Referencia",
+          items: [
+            { label: "Introducción", link: "/data/" },
+            { label: "Playground", link: "/data/reference/" },
+          ],
+        },
+        {
+          label: "Api WhatsApp Referencia",
+          items: [
+            { label: "Introducción", link: "/whatsapp/" },
+            { label: "Playground", link: "/whatsapp/reference/" },
+          ],
+        },
         { label: "Soporte", link: "/support/" },
       ],
       plugins: [

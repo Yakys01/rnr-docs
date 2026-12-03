@@ -1,0 +1,53 @@
+---
+/**
+ * 404 propia. Starlight no la genera como contenido (`disable404Route`) para
+ * que no entre en la colección `docs` ni en los archivos llms.txt.
+ */
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Card, CardGrid } from "@astrojs/starlight/components";
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Página no encontrada",
+    description: "La página que buscas no existe o cambió de dirección.",
+    template: "splash",
+    hero: {
+      title: "404",
+      tagline: "No encontramos esta página. Puede que la URL haya cambiado o que el enlace esté roto.",
+      actions: [
+        { text: "Volver al inicio", link: "/", icon: "right-arrow" },
+        { text: "Ir a la guía", link: "/docs/", icon: "open-book", variant: "minimal" },
+        { text: "Soporte", link: "/support/", variant: "minimal" },
+      ],
+    },
+  }}
+  hasSidebar={false}
+>
+  <p>También puedes usar el buscador del encabezado para encontrar la página por su título.</p>
+
+  <h3>Quizás buscabas</h3>
+
+  <CardGrid>
+    <a class="card-link" href="/docs/">
+      <Card title="Guía" icon="open-book">
+        Cómo conectar RunRunApi y hacer tu primera consulta.
+      </Card>
+    </a>
+    <a class="card-link" href="/get-started/">
+      <Card title="Empezamos" icon="rocket">
+        Credenciales, endpoint, cuota y paginación.
+      </Card>
+    </a>
+    <a class="card-link" href="/mcp/">
+      <Card title="Referencia MCP" icon="server">
+        Herramientas de usuarios, compañías y convocatorias.
+      </Card>
+    </a>
+    <a class="card-link" href="/data/reference/">
+      <Card title="Referencia API" icon="document">
+        Endpoints interactivos para desarrolladores.
+      </Card>
+    </a>
+  </CardGrid>
+</StarlightPage>

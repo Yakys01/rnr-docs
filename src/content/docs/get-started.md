@@ -24,8 +24,8 @@ Para implementaciones Apis Rest:
 ```ts
 curl 'https://api.runrunapi.com/session/check?token=your_token'
 ```
-2. Opcionalmente puedes probar tu token en [Apis Referencia](/reference) .
-3. Consulta todos los endpoints en [Apis Referencia](/reference) .
+2. Opcionalmente puedes probar tu token en [Api Datos Referencia](/data/reference/) .
+3. Consulta todos los endpoints en [Api Datos Referencia](/data/reference/) .
 
 Para integraciones MCP en chat personalizados:
 

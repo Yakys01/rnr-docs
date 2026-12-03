@@ -1,0 +1,22 @@
+---
+title: Introducción
+description: Referencia de la API de WhatsApp de RunRunApi — envío encolado con reglas anti-ban.
+---
+
+La API de WhatsApp envía mensajes mediante una cola con reglas anti-ban: cada envío se acepta con `202` y estado `queued`, y se procesa con reintentos e idempotencia. La [referencia interactiva](/whatsapp/reference/) documenta cada endpoint y sus esquemas.
+
+- **Autenticación**: cabecera `x-client-token` con el token de cliente que entrega la plataforma.
+- **Idempotencia**: cabecera opcional `idempotency-key` para que un reintento no duplique el mensaje.
+- **Estados**: `queued`, `sending`, `sent`, `failed`, `cancelled`.
+
+## Secciones de la referencia
+
+| Sección | Qué incluye |
+|---|---|
+| **Sistema** | Salud del servicio (`/health`). |
+| **Mensajes** | Envío de texto, plantilla con botones, imagen, audio, video, documento y sticker; consulta de estado por id. |
+| **Números** | Existencia de números en lote y foto de perfil. |
+| **Grupos** | Foto de grupo. |
+| **Log** | Actividad del cliente (solo metadatos). |
+
+Abre el [Playground](/whatsapp/reference/) para probar cada ruta con tu token.
