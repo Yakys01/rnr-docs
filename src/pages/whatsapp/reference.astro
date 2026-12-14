@@ -1,5 +1,10 @@
 ---
 import ApiReference from "../../components/ApiReference.astro";
+import { ENV } from "../../constants";
 ---
 
-<ApiReference specUrl="/whatsappapi.json" title="Api WhatsApp — Referencia" />
+<ApiReference
+  specUrl="/whatsappapi.json"
+  server={ENV.APPAPI_URL}
+  title="Api WhatsApp — Referencia"
+/>

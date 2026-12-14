@@ -41,6 +41,7 @@ export default defineConfig({
     lottie(),
     starlight({
       title: "RunRunApi",
+      favicon: "/favicon.ico",
       // Sitio monolingüe en español: `root` es la única locale, sin prefijo en
       // las rutas ni selector de idioma, y los textos de la interfaz salen de
       // las traducciones `es` de Starlight.

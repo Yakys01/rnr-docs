@@ -1,92 +1,583 @@
 {
   "info": {
-    "title": "whatschain",
+    "title": "Api runrunapi · WhatsApp",
     "description": "Envío de WhatsApp con reglas anti-ban.",
-    "version": "0.1.0"
+    "version": "1.0.50"
   },
   "tags": [
     {
-      "name": "sistema",
-      "description": "Metadatos y salud del servicio"
-    },
-    {
       "name": "mensajes",
-      "description": "Envío encolado y estado de mensajes"
+      "description": "Envío y estado de mensajes por WhatsApp"
     },
     {
       "name": "números",
-      "description": "Existencia y foto de perfil"
+      "description": "Foto de perfil y verificación de números"
     },
     {
       "name": "grupos",
-      "description": "Foto de grupo"
+      "description": "Foto de grupos"
     },
     {
-      "name": "log",
-      "description": "Actividad del cliente (solo metadatos)"
+      "name": "registro",
+      "description": "Log de mensajes"
+    },
+    {
+      "name": "estado",
+      "description": "Salud del servicio WhatsApp"
     }
   ],
   "components": {
     "securitySchemes": {
-      "clientToken": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "x-client-token"
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
       }
     },
-    "schemas": {}
-  },
-  "security": [
-    {
-      "clientToken": []
-    }
-  ],
-  "openapi": "3.1.2",
-  "paths": {
-    "/health": {
-      "get": {
-        "tags": [
-          "sistema"
-        ],
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "Servicio vivo",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ]
+    "schemas": {
+      "whatsapp.message.input": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "to": {
+                "pattern": "^\\d{7,15}$",
+                "type": "string"
+              },
+              "text": {
+                "minLength": 1,
+                "maxLength": 4096,
+                "type": "string"
+              },
+              "type": {
+                "const": "text",
+                "type": "string"
+              },
+              "quickReplies": {
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "maxLength": 20,
+                  "type": "string"
                 }
               }
+            },
+            "required": [
+              "to",
+              "text"
+            ],
+            "$id": "#/components/schemas/whatsapp.text.input"
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "to": {
+                "pattern": "^\\d{7,15}$",
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "audio",
+                  "video",
+                  "document",
+                  "sticker"
+                ]
+              },
+              "file": {
+                "default": "File",
+                "maxSize": 31457280,
+                "description": "Tope: 30 MB (image 15 MB, sticker 500 KB). Extensión y MIME los valida el wrapper.",
+                "type": "string",
+                "format": "binary"
+              },
+              "caption": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "fileName": {
+                "minLength": 1,
+                "maxLength": 255,
+                "pattern": "^[^/\\\\]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "to",
+              "type",
+              "file"
+            ]
+          }
+        ],
+        "$id": "#/components/schemas/whatsapp.message.input"
+      },
+      "whatsapp.text.input": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "to": {
+            "pattern": "^\\d{7,15}$",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "maxLength": 4096,
+            "type": "string"
+          },
+          "type": {
+            "const": "text",
+            "type": "string"
+          },
+          "quickReplies": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "maxLength": 20,
+              "type": "string"
             }
           }
         },
-        "operationId": "getHealth"
-      }
-    },
-    "/client/messages": {
-      "post": {
-        "tags": [
-          "mensajes"
+        "required": [
+          "to",
+          "text"
         ],
-        "responses": {
-          "202": {
-            "description": "Mensaje encolado",
-            "content": {
-              "application/json": {
-                "schema": {
+        "$id": "#/components/schemas/whatsapp.text.input"
+      },
+      "whatsapp.template.input": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "pattern": "^\\d{7,15}$",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "footer": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "buttons": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "reply",
+                    "cta_url",
+                    "cta_call",
+                    "copy"
+                  ]
+                },
+                "title": {
+                  "minLength": 1,
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                "id": {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                "url": {
+                  "maxLength": 2048,
+                  "type": "string"
+                },
+                "phoneNumber": {
+                  "pattern": "^\\d{7,15}$",
+                  "type": "string"
+                },
+                "copyCode": {
+                  "maxLength": 64,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "title"
+              ]
+            }
+          }
+        },
+        "required": [
+          "to",
+          "text",
+          "buttons"
+        ],
+        "$id": "#/components/schemas/whatsapp.template.input"
+      },
+      "whatsapp.image.input": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "pattern": "^\\d{7,15}$",
+            "type": "string"
+          },
+          "file": {
+            "default": "File",
+            "maxSize": 15728640,
+            "description": "Tope: 15 MB.",
+            "type": "string",
+            "format": "binary"
+          },
+          "caption": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "fileName": {
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^/\\\\]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "file"
+        ],
+        "$id": "#/components/schemas/whatsapp.image.input"
+      },
+      "whatsapp.audio.input": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "pattern": "^\\d{7,15}$",
+            "type": "string"
+          },
+          "file": {
+            "default": "File",
+            "maxSize": 31457280,
+            "description": "Tope: 30 MB.",
+            "type": "string",
+            "format": "binary"
+          },
+          "caption": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "fileName": {
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^/\\\\]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "file"
+        ],
+        "$id": "#/components/schemas/whatsapp.audio.input"
+      },
+      "whatsapp.video.input": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "pattern": "^\\d{7,15}$",
+            "type": "string"
+          },
+          "file": {
+            "default": "File",
+            "maxSize": 31457280,
+            "description": "Tope: 30 MB.",
+            "type": "string",
+            "format": "binary"
+          },
+          "caption": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "fileName": {
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^/\\\\]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "file"
+        ],
+        "$id": "#/components/schemas/whatsapp.video.input"
+      },
+      "whatsapp.document.input": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "pattern": "^\\d{7,15}$",
+            "type": "string"
+          },
+          "file": {
+            "default": "File",
+            "maxSize": 31457280,
+            "description": "Tope: 30 MB.",
+            "type": "string",
+            "format": "binary"
+          },
+          "caption": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "fileName": {
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^/\\\\]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "file"
+        ],
+        "$id": "#/components/schemas/whatsapp.document.input"
+      },
+      "whatsapp.sticker.input": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "pattern": "^\\d{7,15}$",
+            "type": "string"
+          },
+          "file": {
+            "default": "File",
+            "maxSize": 512000,
+            "description": "Tope: 500 KB.",
+            "type": "string",
+            "format": "binary"
+          },
+          "caption": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "fileName": {
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^/\\\\]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "file"
+        ],
+        "$id": "#/components/schemas/whatsapp.sticker.input"
+      },
+      "whatsapp.check.input": {
+        "type": "object",
+        "properties": {
+          "phones": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "pattern": "^\\d{7,15}$",
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "phones"
+        ],
+        "$id": "#/components/schemas/whatsapp.check.input"
+      },
+      "whatsapp.groupphoto.input": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "pattern": "^[\\d-]+@g\\.us$",
+            "type": "string"
+          },
+          "data": {
+            "pattern": "^data:image/jpeg;base64,",
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId",
+          "data"
+        ],
+        "$id": "#/components/schemas/whatsapp.groupphoto.input"
+      },
+      "whatsapp.queued.output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "sending",
+              "sent",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "queuedAt": {
+            "type": "string"
+          },
+          "estimatedSendAt": {
+            "nullable": true,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "queuedAt",
+          "estimatedSendAt"
+        ],
+        "$id": "#/components/schemas/whatsapp.queued.output"
+      },
+      "whatsapp.message.output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "sending",
+              "sent",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "lastError": {
+            "nullable": true,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "wuzapiMessageId": {
+            "nullable": true,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "queuedAt": {
+            "type": "string"
+          },
+          "sentAt": {
+            "nullable": true,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "attempts",
+          "lastError",
+          "wuzapiMessageId",
+          "queuedAt",
+          "sentAt"
+        ],
+        "$id": "#/components/schemas/whatsapp.message.output"
+      },
+      "whatsapp.numberphoto.output": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "$id": "#/components/schemas/whatsapp.numberphoto.output"
+      },
+      "whatsapp.groupphoto.output": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "pictureId": {
+            "nullable": true,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "details": {
+            "nullable": true,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "groupId",
+          "pictureId",
+          "details"
+        ],
+        "$id": "#/components/schemas/whatsapp.groupphoto.output"
+      },
+      "whatsapp.log.output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
                   "type": "object",
                   "properties": {
                     "id": {
                       "type": "string"
+                    },
+                    "direction": {
+                      "const": "outbound",
+                      "type": "string"
+                    },
+                    "peer": {
+                      "nullable": true,
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "template",
+                        "image",
+                        "audio",
+                        "video",
+                        "document",
+                        "sticker"
+                      ]
                     },
                     "status": {
                       "type": "string",
@@ -98,200 +589,130 @@
                         "cancelled"
                       ]
                     },
-                    "queuedAt": {
-                      "type": "string",
-                      "format": "date-time"
+                    "attempts": {
+                      "type": "number"
                     },
-                    "estimatedSendAt": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        {
-                          "type": "null"
-                        }
+                    "error": {
+                      "nullable": true,
+                      "type": [
+                        "string",
+                        "null"
                       ]
+                    },
+                    "at": {
+                      "type": "string"
                     }
                   },
                   "required": [
                     "id",
+                    "direction",
+                    "peer",
+                    "kind",
                     "status",
-                    "queuedAt"
+                    "attempts",
+                    "error",
+                    "at"
                   ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
+                },
+                {
                   "type": "object",
                   "properties": {
-                    "error": {
+                    "id": {
                       "type": "string"
                     },
-                    "detail": {
+                    "direction": {
+                      "const": "inbound",
                       "type": "string"
                     },
-                    "property": {
+                    "peer": {
+                      "nullable": true,
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "at": {
                       "type": "string"
                     }
                   },
                   "required": [
-                    "error"
+                    "id",
+                    "direction",
+                    "peer",
+                    "event",
+                    "at"
                   ]
                 }
-              }
+              ]
             }
           },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "$id": "#/components/schemas/whatsapp.log.output"
+      },
+      "whatsapp.check.output": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "phone": {
+                  "type": "string"
+                },
+                "exists": {
+                  "type": "boolean"
                 }
-              }
-            }
-          },
-          "409": {
-            "description": "Número en conflicto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Body demasiado grande",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
+              },
+              "required": [
+                "phone",
+                "exists"
+              ]
             }
           }
         },
+        "required": [
+          "results"
+        ],
+        "$id": "#/components/schemas/whatsapp.check.output"
+      },
+      "whatsapp.health.output": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "$id": "#/components/schemas/whatsapp.health.output"
+      }
+    }
+  },
+  "openapi": "3.1.2",
+  "paths": {
+    "/whatsapp/messages": {
+      "post": {
+        "summary": "Enviar mensaje (texto o media)",
+        "tags": [
+          "mensajes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "idempotency-key",
@@ -309,469 +730,47 @@
           "content": {
             "application/json": {
               "schema": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "type": "object",
-                    "properties": {
-                      "to": {
-                        "pattern": "^\\d{7,15}$",
-                        "type": "string"
-                      },
-                      "text": {
-                        "minLength": 1,
-                        "maxLength": 4096,
-                        "type": "string"
-                      },
-                      "type": {
-                        "const": "text",
-                        "type": "string"
-                      },
-                      "quickReplies": {
-                        "maxItems": 3,
-                        "type": "array",
-                        "items": {
-                          "maxLength": 20,
-                          "type": "string"
-                        }
-                      }
-                    },
-                    "required": [
-                      "to",
-                      "text"
-                    ]
-                  },
-                  {
-                    "additionalProperties": false,
-                    "type": "object",
-                    "properties": {
-                      "to": {
-                        "pattern": "^\\d{7,15}$",
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string",
-                        "enum": [
-                          "image",
-                          "audio",
-                          "video",
-                          "document",
-                          "sticker"
-                        ]
-                      },
-                      "file": {
-                        "default": "File",
-                        "maxSize": 31457280,
-                        "description": "image: jpg, jpeg, png, webp, gif · audio: mp3, m4a, aac, amr, ogg, opus, oga · video: mp4, 3gp, webm · document: pdf, doc, docx, xls, xlsx, ppt, pptx, xml, txt, zip, 7z, rar · sticker: webp, png, jpg, jpeg, gif. Topes: image 15 MB · audio/video/document 30 MB · sticker 500 KB. Comprime: image, audio mp3/ogg/oga, video mp4/webm y PDF %PDF- ≤ 10 MB; el resto va sin comprimir.",
-                        "type": "string",
-                        "format": "binary"
-                      },
-                      "caption": {
-                        "maxLength": 1024,
-                        "type": "string"
-                      },
-                      "fileName": {
-                        "minLength": 1,
-                        "maxLength": 255,
-                        "pattern": "^[^/\\\\]+$",
-                        "description": "Nombre efectivo: si viene, su extensión reemplaza la del archivo.",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "to",
-                      "type",
-                      "file"
-                    ]
-                  }
-                ]
+                "$ref": "#/components/schemas/whatsapp.message.input"
               }
             },
             "application/x-www-form-urlencoded": {
               "schema": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "type": "object",
-                    "properties": {
-                      "to": {
-                        "pattern": "^\\d{7,15}$",
-                        "type": "string"
-                      },
-                      "text": {
-                        "minLength": 1,
-                        "maxLength": 4096,
-                        "type": "string"
-                      },
-                      "type": {
-                        "const": "text",
-                        "type": "string"
-                      },
-                      "quickReplies": {
-                        "maxItems": 3,
-                        "type": "array",
-                        "items": {
-                          "maxLength": 20,
-                          "type": "string"
-                        }
-                      }
-                    },
-                    "required": [
-                      "to",
-                      "text"
-                    ]
-                  },
-                  {
-                    "additionalProperties": false,
-                    "type": "object",
-                    "properties": {
-                      "to": {
-                        "pattern": "^\\d{7,15}$",
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string",
-                        "enum": [
-                          "image",
-                          "audio",
-                          "video",
-                          "document",
-                          "sticker"
-                        ]
-                      },
-                      "file": {
-                        "default": "File",
-                        "maxSize": 31457280,
-                        "description": "image: jpg, jpeg, png, webp, gif · audio: mp3, m4a, aac, amr, ogg, opus, oga · video: mp4, 3gp, webm · document: pdf, doc, docx, xls, xlsx, ppt, pptx, xml, txt, zip, 7z, rar · sticker: webp, png, jpg, jpeg, gif. Topes: image 15 MB · audio/video/document 30 MB · sticker 500 KB. Comprime: image, audio mp3/ogg/oga, video mp4/webm y PDF %PDF- ≤ 10 MB; el resto va sin comprimir.",
-                        "type": "string",
-                        "format": "binary"
-                      },
-                      "caption": {
-                        "maxLength": 1024,
-                        "type": "string"
-                      },
-                      "fileName": {
-                        "minLength": 1,
-                        "maxLength": 255,
-                        "pattern": "^[^/\\\\]+$",
-                        "description": "Nombre efectivo: si viene, su extensión reemplaza la del archivo.",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "to",
-                      "type",
-                      "file"
-                    ]
-                  }
-                ]
+                "$ref": "#/components/schemas/whatsapp.message.input"
               }
             },
             "multipart/form-data": {
               "schema": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "type": "object",
-                    "properties": {
-                      "to": {
-                        "pattern": "^\\d{7,15}$",
-                        "type": "string"
-                      },
-                      "text": {
-                        "minLength": 1,
-                        "maxLength": 4096,
-                        "type": "string"
-                      },
-                      "type": {
-                        "const": "text",
-                        "type": "string"
-                      },
-                      "quickReplies": {
-                        "maxItems": 3,
-                        "type": "array",
-                        "items": {
-                          "maxLength": 20,
-                          "type": "string"
-                        }
-                      }
-                    },
-                    "required": [
-                      "to",
-                      "text"
-                    ]
-                  },
-                  {
-                    "additionalProperties": false,
-                    "type": "object",
-                    "properties": {
-                      "to": {
-                        "pattern": "^\\d{7,15}$",
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string",
-                        "enum": [
-                          "image",
-                          "audio",
-                          "video",
-                          "document",
-                          "sticker"
-                        ]
-                      },
-                      "file": {
-                        "default": "File",
-                        "maxSize": 31457280,
-                        "description": "image: jpg, jpeg, png, webp, gif · audio: mp3, m4a, aac, amr, ogg, opus, oga · video: mp4, 3gp, webm · document: pdf, doc, docx, xls, xlsx, ppt, pptx, xml, txt, zip, 7z, rar · sticker: webp, png, jpg, jpeg, gif. Topes: image 15 MB · audio/video/document 30 MB · sticker 500 KB. Comprime: image, audio mp3/ogg/oga, video mp4/webm y PDF %PDF- ≤ 10 MB; el resto va sin comprimir.",
-                        "type": "string",
-                        "format": "binary"
-                      },
-                      "caption": {
-                        "maxLength": 1024,
-                        "type": "string"
-                      },
-                      "fileName": {
-                        "minLength": 1,
-                        "maxLength": 255,
-                        "pattern": "^[^/\\\\]+$",
-                        "description": "Nombre efectivo: si viene, su extensión reemplaza la del archivo.",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "to",
-                      "type",
-                      "file"
-                    ]
-                  }
-                ]
+                "$ref": "#/components/schemas/whatsapp.message.input"
               }
             }
           }
         },
-        "operationId": "postClientMessages"
+        "responses": {
+          "202": {
+            "description": "Response for status 202",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/whatsapp.queued.output"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postWhatsappMessages"
       }
     },
-    "/client/messages/text": {
+    "/whatsapp/messages/text": {
       "post": {
+        "summary": "Enviar texto",
         "tags": [
           "mensajes"
         ],
-        "responses": {
-          "202": {
-            "description": "Mensaje encolado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "queued",
-                        "sending",
-                        "sent",
-                        "failed",
-                        "cancelled"
-                      ]
-                    },
-                    "queuedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "estimatedSendAt": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "queuedAt"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Número en conflicto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Body demasiado grande",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
+        "security": [
+          {
+            "bearerAuth": []
           }
-        },
+        ],
         "parameters": [
           {
             "name": "idempotency-key",
@@ -788,263 +787,38 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
-                "type": "object",
-                "properties": {
-                  "to": {
-                    "pattern": "^\\d{7,15}$",
-                    "type": "string"
-                  },
-                  "text": {
-                    "minLength": 1,
-                    "maxLength": 4096,
-                    "type": "string"
-                  },
-                  "type": {
-                    "const": "text",
-                    "type": "string"
-                  },
-                  "quickReplies": {
-                    "maxItems": 3,
-                    "type": "array",
-                    "items": {
-                      "maxLength": 20,
-                      "type": "string"
-                    }
-                  }
-                },
-                "required": [
-                  "to",
-                  "text"
-                ]
+                "$ref": "#/components/schemas/whatsapp.text.input"
               }
             }
           },
           "required": true
         },
-        "operationId": "postClientMessagesText"
-      }
-    },
-    "/client/messages/template": {
-      "post": {
-        "tags": [
-          "mensajes"
-        ],
         "responses": {
           "202": {
-            "description": "Mensaje encolado",
+            "description": "Response for status 202",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "queued",
-                        "sending",
-                        "sent",
-                        "failed",
-                        "cancelled"
-                      ]
-                    },
-                    "queuedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "estimatedSendAt": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "queuedAt"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Número en conflicto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Body demasiado grande",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.queued.output"
                 }
               }
             }
           }
         },
+        "operationId": "postWhatsappMessagesText"
+      }
+    },
+    "/whatsapp/messages/template": {
+      "post": {
+        "summary": "Enviar plantilla",
+        "tags": [
+          "mensajes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "idempotency-key",
@@ -1061,300 +835,38 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "to": {
-                    "pattern": "^\\d{7,15}$",
-                    "type": "string"
-                  },
-                  "text": {
-                    "minLength": 1,
-                    "maxLength": 1024,
-                    "type": "string"
-                  },
-                  "footer": {
-                    "maxLength": 60,
-                    "type": "string"
-                  },
-                  "buttons": {
-                    "minItems": 1,
-                    "maxItems": 3,
-                    "type": "array",
-                    "items": {
-                      "description": "cta_url exige url, cta_call phoneNumber y copy copyCode; reply no exige más",
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "reply",
-                            "cta_url",
-                            "cta_call",
-                            "copy"
-                          ]
-                        },
-                        "title": {
-                          "minLength": 1,
-                          "maxLength": 20,
-                          "type": "string"
-                        },
-                        "id": {
-                          "maxLength": 64,
-                          "type": "string"
-                        },
-                        "url": {
-                          "maxLength": 2048,
-                          "type": "string"
-                        },
-                        "phoneNumber": {
-                          "pattern": "^\\d{7,15}$",
-                          "type": "string"
-                        },
-                        "copyCode": {
-                          "maxLength": 64,
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "title"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "to",
-                  "text",
-                  "buttons"
-                ]
+                "$ref": "#/components/schemas/whatsapp.template.input"
               }
             }
           },
           "required": true
         },
-        "operationId": "postClientMessagesTemplate"
-      }
-    },
-    "/client/messages/image": {
-      "post": {
-        "tags": [
-          "mensajes"
-        ],
         "responses": {
           "202": {
-            "description": "Mensaje encolado",
+            "description": "Response for status 202",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "queued",
-                        "sending",
-                        "sent",
-                        "failed",
-                        "cancelled"
-                      ]
-                    },
-                    "queuedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "estimatedSendAt": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "queuedAt"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Número en conflicto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Body demasiado grande",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.queued.output"
                 }
               }
             }
           }
         },
+        "operationId": "postWhatsappMessagesTemplate"
+      }
+    },
+    "/whatsapp/messages/image": {
+      "post": {
+        "summary": "Enviar imagen",
+        "tags": [
+          "mensajes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "idempotency-key",
@@ -1371,263 +883,38 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "to": {
-                    "pattern": "^\\d{7,15}$",
-                    "type": "string"
-                  },
-                  "file": {
-                    "default": "File",
-                    "maxSize": 15728640,
-                    "description": "Extensiones: jpg, jpeg, png, webp, gif. Se comprimen; el GIF no tiene codec y sale WebP. Tope: 15 MB.",
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "caption": {
-                    "maxLength": 1024,
-                    "type": "string"
-                  },
-                  "fileName": {
-                    "minLength": 1,
-                    "maxLength": 255,
-                    "pattern": "^[^/\\\\]+$",
-                    "description": "Nombre efectivo: si viene, su extensión reemplaza la del archivo.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "to",
-                  "file"
-                ]
+                "$ref": "#/components/schemas/whatsapp.image.input"
               }
             }
           },
           "required": true
         },
-        "operationId": "postClientMessagesImage"
-      }
-    },
-    "/client/messages/audio": {
-      "post": {
-        "tags": [
-          "mensajes"
-        ],
         "responses": {
           "202": {
-            "description": "Mensaje encolado",
+            "description": "Response for status 202",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "queued",
-                        "sending",
-                        "sent",
-                        "failed",
-                        "cancelled"
-                      ]
-                    },
-                    "queuedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "estimatedSendAt": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "queuedAt"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Número en conflicto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Body demasiado grande",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.queued.output"
                 }
               }
             }
           }
         },
+        "operationId": "postWhatsappMessagesImage"
+      }
+    },
+    "/whatsapp/messages/audio": {
+      "post": {
+        "summary": "Enviar audio",
+        "tags": [
+          "mensajes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "idempotency-key",
@@ -1644,263 +931,38 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "to": {
-                    "pattern": "^\\d{7,15}$",
-                    "type": "string"
-                  },
-                  "file": {
-                    "default": "File",
-                    "maxSize": 31457280,
-                    "description": "Extensiones: mp3, m4a, aac, amr, ogg, opus, oga. Se comprimen mp3, ogg y oga; el resto va sin comprimir. Tope: 30 MB.",
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "caption": {
-                    "maxLength": 1024,
-                    "type": "string"
-                  },
-                  "fileName": {
-                    "minLength": 1,
-                    "maxLength": 255,
-                    "pattern": "^[^/\\\\]+$",
-                    "description": "Nombre efectivo: si viene, su extensión reemplaza la del archivo.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "to",
-                  "file"
-                ]
+                "$ref": "#/components/schemas/whatsapp.audio.input"
               }
             }
           },
           "required": true
         },
-        "operationId": "postClientMessagesAudio"
-      }
-    },
-    "/client/messages/video": {
-      "post": {
-        "tags": [
-          "mensajes"
-        ],
         "responses": {
           "202": {
-            "description": "Mensaje encolado",
+            "description": "Response for status 202",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "queued",
-                        "sending",
-                        "sent",
-                        "failed",
-                        "cancelled"
-                      ]
-                    },
-                    "queuedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "estimatedSendAt": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "queuedAt"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Número en conflicto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Body demasiado grande",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.queued.output"
                 }
               }
             }
           }
         },
+        "operationId": "postWhatsappMessagesAudio"
+      }
+    },
+    "/whatsapp/messages/video": {
+      "post": {
+        "summary": "Enviar video",
+        "tags": [
+          "mensajes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "idempotency-key",
@@ -1917,263 +979,38 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "to": {
-                    "pattern": "^\\d{7,15}$",
-                    "type": "string"
-                  },
-                  "file": {
-                    "default": "File",
-                    "maxSize": 31457280,
-                    "description": "Extensiones: mp4, 3gp, webm. Se comprimen mp4 y webm; 3gp va sin comprimir. Tope: 30 MB.",
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "caption": {
-                    "maxLength": 1024,
-                    "type": "string"
-                  },
-                  "fileName": {
-                    "minLength": 1,
-                    "maxLength": 255,
-                    "pattern": "^[^/\\\\]+$",
-                    "description": "Nombre efectivo: si viene, su extensión reemplaza la del archivo.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "to",
-                  "file"
-                ]
+                "$ref": "#/components/schemas/whatsapp.video.input"
               }
             }
           },
           "required": true
         },
-        "operationId": "postClientMessagesVideo"
-      }
-    },
-    "/client/messages/document": {
-      "post": {
-        "tags": [
-          "mensajes"
-        ],
         "responses": {
           "202": {
-            "description": "Mensaje encolado",
+            "description": "Response for status 202",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "queued",
-                        "sending",
-                        "sent",
-                        "failed",
-                        "cancelled"
-                      ]
-                    },
-                    "queuedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "estimatedSendAt": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "queuedAt"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Número en conflicto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Body demasiado grande",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.queued.output"
                 }
               }
             }
           }
         },
+        "operationId": "postWhatsappMessagesVideo"
+      }
+    },
+    "/whatsapp/messages/document": {
+      "post": {
+        "summary": "Enviar documento",
+        "tags": [
+          "mensajes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "idempotency-key",
@@ -2190,263 +1027,38 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "to": {
-                    "pattern": "^\\d{7,15}$",
-                    "type": "string"
-                  },
-                  "file": {
-                    "default": "File",
-                    "maxSize": 31457280,
-                    "description": "Extensiones: pdf, doc, docx, xls, xlsx, ppt, pptx, xml, txt, zip, 7z, rar. El PDF con cabecera %PDF- de hasta 10 MB se comprime; el resto va sin comprimir. Tope: 30 MB.",
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "caption": {
-                    "maxLength": 1024,
-                    "type": "string"
-                  },
-                  "fileName": {
-                    "minLength": 1,
-                    "maxLength": 255,
-                    "pattern": "^[^/\\\\]+$",
-                    "description": "Nombre efectivo: si viene, su extensión reemplaza la del archivo.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "to",
-                  "file"
-                ]
+                "$ref": "#/components/schemas/whatsapp.document.input"
               }
             }
           },
           "required": true
         },
-        "operationId": "postClientMessagesDocument"
-      }
-    },
-    "/client/messages/sticker": {
-      "post": {
-        "tags": [
-          "mensajes"
-        ],
         "responses": {
           "202": {
-            "description": "Mensaje encolado",
+            "description": "Response for status 202",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "queued",
-                        "sending",
-                        "sent",
-                        "failed",
-                        "cancelled"
-                      ]
-                    },
-                    "queuedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "estimatedSendAt": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "queuedAt"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Número en conflicto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Body demasiado grande",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.queued.output"
                 }
               }
             }
           }
         },
+        "operationId": "postWhatsappMessagesDocument"
+      }
+    },
+    "/whatsapp/messages/sticker": {
+      "post": {
+        "summary": "Enviar sticker",
+        "tags": [
+          "mensajes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "idempotency-key",
@@ -2463,358 +1075,75 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "to": {
-                    "pattern": "^\\d{7,15}$",
-                    "type": "string"
-                  },
-                  "file": {
-                    "default": "File",
-                    "maxSize": 512000,
-                    "description": "Extensiones: webp, png, jpg, jpeg, gif. Se envía sin comprimir. Tope: 500 KB.",
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "caption": {
-                    "maxLength": 1024,
-                    "type": "string"
-                  },
-                  "fileName": {
-                    "minLength": 1,
-                    "maxLength": 255,
-                    "pattern": "^[^/\\\\]+$",
-                    "description": "Nombre efectivo: si viene, su extensión reemplaza la del archivo.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "to",
-                  "file"
-                ]
+                "$ref": "#/components/schemas/whatsapp.sticker.input"
               }
             }
           },
           "required": true
         },
-        "operationId": "postClientMessagesSticker"
+        "responses": {
+          "202": {
+            "description": "Response for status 202",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/whatsapp.queued.output"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postWhatsappMessagesSticker"
       }
     },
-    "/client/messages/{id}": {
+    "/whatsapp/messages/{id}": {
       "get": {
+        "summary": "Estado de un mensaje",
         "tags": [
           "mensajes"
         ],
-        "responses": {
-          "200": {
-            "description": "Estado del mensaje",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "queued",
-                        "sending",
-                        "sent",
-                        "failed",
-                        "cancelled"
-                      ]
-                    },
-                    "attempts": {
-                      "type": "integer"
-                    },
-                    "lastError": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "wuzapiMessageId": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "queuedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "sentAt": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status",
-                    "attempts",
-                    "queuedAt"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Mensaje inexistente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
+        "security": [
+          {
+            "bearerAuth": []
           }
-        },
+        ],
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": {
+              "minLength": 1,
               "type": "string"
             }
           }
         ],
-        "operationId": "getClientMessagesById"
-      }
-    },
-    "/client/numbers/{phone}/photo": {
-      "get": {
-        "tags": [
-          "números"
-        ],
         "responses": {
           "200": {
-            "description": "Foto de perfil",
+            "description": "Response for status 200",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "phone": {
-                      "type": "string"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "url": {
-                      "type": "string"
-                    },
-                    "type": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "phone"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "El número no tiene foto de perfil",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.message.output"
                 }
               }
             }
           }
         },
+        "operationId": "getWhatsappMessagesById"
+      }
+    },
+    "/whatsapp/numbers/{phone}/photo": {
+      "get": {
+        "summary": "Foto de perfil de un número",
+        "tags": [
+          "números"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "phone",
@@ -2838,359 +1167,82 @@
             }
           }
         ],
-        "operationId": "getClientNumbersByPhonePhoto"
-      }
-    },
-    "/client/groups/photo": {
-      "post": {
-        "tags": [
-          "grupos"
-        ],
         "responses": {
           "200": {
-            "description": "Foto de grupo",
+            "description": "Response for status 200",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "groupId": {
-                      "type": "string"
-                    },
-                    "pictureId": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "details": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "groupId"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.numberphoto.output"
                 }
               }
             }
           }
         },
+        "operationId": "getWhatsappNumbersByPhonePhoto"
+      }
+    },
+    "/whatsapp/groups/photo": {
+      "post": {
+        "summary": "Actualizar foto de grupo",
+        "tags": [
+          "grupos"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "groupId": {
-                    "pattern": "^[\\d-]+@g\\.us$",
-                    "type": "string"
-                  },
-                  "data": {
-                    "pattern": "^data:image/jpeg;base64,",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "groupId",
-                  "data"
-                ]
+                "$ref": "#/components/schemas/whatsapp.groupphoto.input"
               }
             }
           },
           "required": true
         },
-        "operationId": "postClientGroupsPhoto"
-      }
-    },
-    "/client/log": {
-      "get": {
-        "tags": [
-          "log"
-        ],
         "responses": {
           "200": {
-            "description": "Log del cliente",
+            "description": "Response for status 200",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "direction": {
-                            "type": "string",
-                            "enum": [
-                              "outbound",
-                              "inbound"
-                            ]
-                          },
-                          "peer": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "kind": {
-                            "type": "string"
-                          },
-                          "status": {
-                            "type": "string"
-                          },
-                          "attempts": {
-                            "type": "integer"
-                          },
-                          "error": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "event": {
-                            "type": "string"
-                          },
-                          "at": {
-                            "type": "string",
-                            "format": "date-time"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "direction",
-                          "at"
-                        ]
-                      }
-                    },
-                    "total": {
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "items",
-                    "total"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.groupphoto.output"
                 }
               }
             }
           }
         },
+        "operationId": "postWhatsappGroupsPhoto"
+      }
+    },
+    "/whatsapp/log": {
+      "get": {
+        "summary": "Log de mensajes",
+        "tags": [
+          "registro"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "outbound",
+                "inbound",
+                "all"
+              ]
+            }
+          },
           {
             "name": "page",
             "in": "query",
@@ -3238,19 +1290,6 @@
             }
           },
           {
-            "name": "direction",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "outbound",
-                "inbound",
-                "all"
-              ]
-            }
-          },
-          {
             "name": "type",
             "in": "query",
             "required": false,
@@ -3260,194 +1299,81 @@
             }
           }
         ],
-        "operationId": "getClientLog"
-      }
-    },
-    "/client/check": {
-      "post": {
-        "tags": [
-          "números"
-        ],
         "responses": {
           "200": {
-            "description": "Números consultados",
+            "description": "Response for status 200",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "results": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "phone": {
-                            "type": "string"
-                          },
-                          "exists": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "phone",
-                          "exists"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "results"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Body inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token de cliente inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Payload inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "wuzapi rechazó la operación",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Cliente no registrado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "property": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
+                  "$ref": "#/components/schemas/whatsapp.log.output"
                 }
               }
             }
           }
         },
+        "operationId": "getWhatsappLog"
+      }
+    },
+    "/whatsapp/check": {
+      "post": {
+        "summary": "Verificar números en WhatsApp",
+        "tags": [
+          "números"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "phones": {
-                    "minItems": 1,
-                    "maxItems": 50,
-                    "type": "array",
-                    "items": {
-                      "pattern": "^\\d{7,15}$",
-                      "type": "string"
-                    }
-                  }
-                },
-                "required": [
-                  "phones"
-                ]
+                "$ref": "#/components/schemas/whatsapp.check.input"
               }
             }
           },
           "required": true
         },
-        "operationId": "postClientCheck"
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/whatsapp.check.output"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postWhatsappCheck"
+      }
+    },
+    "/whatsapp/health": {
+      "get": {
+        "summary": "Salud del servicio WhatsApp",
+        "tags": [
+          "estado"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/whatsapp.health.output"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getWhatsappHealth"
       }
     }
   }

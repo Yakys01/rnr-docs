@@ -3,20 +3,29 @@ title: Introducción
 description: Referencia de la API de WhatsApp de RunRunApi — envío encolado con reglas anti-ban.
 ---
 
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
 La API de WhatsApp envía mensajes mediante una cola con reglas anti-ban: cada envío se acepta con `202` y estado `queued`, y se procesa con reintentos e idempotencia. La [referencia interactiva](/whatsapp/reference/) documenta cada endpoint y sus esquemas.
 
-- **Autenticación**: cabecera `x-client-token` con el token de cliente que entrega la plataforma.
-- **Idempotencia**: cabecera opcional `idempotency-key` para que un reintento no duplique el mensaje.
-- **Estados**: `queued`, `sending`, `sent`, `failed`, `cancelled`.
+## Configuración general
+
+<CardGrid>
+  <Card title="Autenticación e idempotencia" icon="padlock">
+    Cabecera `Authorization: Bearer <token>` con el token de sesión que entrega la plataforma, igual que la API de Datos. La cabecera opcional `idempotency-key` evita que un reintento duplique el mensaje.
+  </Card>
+  <Card title="Cola y estados" icon="list">
+    Cada envío responde `202` con estado `queued` y se procesa con reintentos. Estados: `queued`, `sending`, `sent`, `failed`, `cancelled`.
+  </Card>
+</CardGrid>
 
 ## Secciones de la referencia
 
 | Sección | Qué incluye |
 |---|---|
-| **Sistema** | Salud del servicio (`/health`). |
-| **Mensajes** | Envío de texto, plantilla con botones, imagen, audio, video, documento y sticker; consulta de estado por id. |
-| **Números** | Existencia de números en lote y foto de perfil. |
-| **Grupos** | Foto de grupo. |
-| **Log** | Actividad del cliente (solo metadatos). |
+| **Estado** | Salud del servicio (`/whatsapp/health`). |
+| **Mensajes** | Envío de texto, plantilla con botones, imagen, audio, video, documento y sticker; estado por id. |
+| **Números** | Verificación en lote (`/whatsapp/check`) y foto de perfil. |
+| **Grupos** | Foto de grupo (`/whatsapp/groups/photo`). |
+| **Registro** | Log de mensajes (`/whatsapp/log`). |
 
 Abre el [Playground](/whatsapp/reference/) para probar cada ruta con tu token.
