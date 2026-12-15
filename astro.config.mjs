@@ -43,6 +43,9 @@ export default defineConfig({
     starlight({
       title: "RunRunApi",
       favicon: "/favicon.ico",
+      // La 404 propia (src/pages/404.astro) es una página independiente: sin
+      // esto Starlight registra además su propia ruta 404 duplicada.
+      disable404Route: true,
       // Sitio monolingüe en español: `root` es la única locale, sin prefijo en
       // las rutas ni selector de idioma, y los textos de la interfaz salen de
       // las traducciones `es` de Starlight.
@@ -105,7 +108,7 @@ export default defineConfig({
             { label: "Playground", link: "/whatsapp/reference/" },
           ],
         },
-        { label: "Soporte", link: ENV.APPSUPP_URL },
+        { label: "Soporte", link: ENV.APPSUPP_URL, attrs: { "data-icon": "external" } },
       ],
       plugins: [
         starlightThemeNext(),

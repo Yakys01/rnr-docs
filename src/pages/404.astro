@@ -1,55 +1,337 @@
 ---
 /**
- * 404 propia. Starlight no la genera como contenido (`disable404Route`) para
- * que no entre en la colección `docs` ni en los archivos llms.txt.
+ * 404 propia e independiente: documento HTML completo, sin el layout, header,
+ * footer ni sidebar de Starlight. `disable404Route` en astro.config.mjs evita
+ * que Starlight registre su propia ruta 404 duplicada.
  */
-import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { Card, CardGrid } from "@astrojs/starlight/components";
-
+import { Icon } from "@astrojs/starlight/components";
 import { ENV } from "../constants";
+import sairaStencil from "../assets/fonts/saira-stencil-latin-400-normal.woff2";
+
+const quickLinks = [
+  {
+    label: "Guía",
+    href: "/docs/",
+    description: "Cómo conectar RunRunApi y hacer tu primera consulta.",
+  },
+  {
+    label: "Empezamos",
+    href: "/get-started/",
+    description: "Credenciales, endpoint, cuota y paginación.",
+  },
+  {
+    label: "Referencia MCP",
+    href: "/mcp/",
+    description: "Herramientas de usuarios, compañías y convocatorias.",
+  },
+  {
+    label: "Referencia API",
+    href: "/data/reference/",
+    description: "Endpoints interactivos para desarrolladores.",
+  },
+];
+
+const styles = `
+@font-face {
+  font-family: "Saira Stencil";
+  src: url("${sairaStencil}") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-brand: "Saira Stencil", var(--font-sans);
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --text: #1c1917;
+  --muted: #57534e;
+  --border: #e0dbd6;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --on-accent: #ffffff;
+  --accent-soft: #ffedd5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14110f;
+    --surface: #1f1a17;
+    --text: #fafaf9;
+    --muted: #a8a29e;
+    --border: #352f2b;
+    --accent: #fb923c;
+    --accent-hover: #fdba74;
+    --on-accent: #1c1917;
+    --accent-soft: rgba(251, 146, 60, 0.14);
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  background:
+    radial-gradient(48rem 26rem at 50% -8rem, var(--accent-soft), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  width: min(100%, 46rem);
+  display: grid;
+  gap: clamp(2rem, 6vw, 3.25rem);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.brand {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  font-family: var(--font-brand);
+  font-size: 1.35rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.brand img {
+  display: block;
+  width: 3rem;
+  height: auto;
+}
+
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+}
+
+.code {
+  color: var(--accent);
+  font-family: var(--font-brand);
+  font-size: clamp(5rem, 20vw, 10rem);
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.title {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0;
+  max-width: 32rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 2.2vw, 1.125rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.button:hover {
+  border-color: var(--accent);
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.button[data-icon="external"] {
+  gap: 0.4rem;
+}
+
+.suggestions {
+  display: grid;
+  gap: 0.85rem;
+}
+
+h2 {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.links a {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  height: 100%;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.links a:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.links span {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.links small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 34rem) {
+  .links {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .links a {
+    transition: none;
+  }
+
+  .links a:hover {
+    transform: none;
+  }
+}
+`;
 ---
 
-<StarlightPage
-  frontmatter={{
-    title: "Página no encontrada",
-    description: "La página que buscas no existe o cambió de dirección.",
-    template: "splash",
-    hero: {
-      title: "404",
-      tagline: "No encontramos esta página. Puede que la URL haya cambiado o que el enlace esté roto.",
-      actions: [
-        { text: "Volver al inicio", link: "/", icon: "right-arrow" },
-        { text: "Ir a la guía", link: "/docs/", icon: "open-book", variant: "minimal" },
-        { text: "Soporte", link: ENV.APPSUPP_URL!, variant: "minimal" },
-      ],
-    },
-  }}
-  hasSidebar={false}
->
-  <p>También puedes usar el buscador del encabezado para encontrar la página por su título.</p>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>Página no encontrada — RunRunApi</title>
+    <meta name="description" content="La página que buscas no existe o cambió de dirección." />
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <style is:inline set:html={styles}></style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/" aria-label="RunRunApi, volver al inicio">
+        <picture>
+          <source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img src="/logo-light.svg" alt="" width="48" height="29" />
+        </picture>
+        <span>RunRunApi</span>
+      </a>
 
-  <h3>Quizás buscabas</h3>
+      <div class="hero">
+        <h1>
+          <span class="code">404</span>
+          <span class="title">Página no encontrada</span>
+        </h1>
+        <p class="lead">
+          No encontramos esta página. Puede que la URL haya cambiado o que el enlace esté roto.
+        </p>
+        <nav class="actions" aria-label="Acciones">
+          <a class="button primary" href="/">Volver al inicio</a>
+          <a class="button" href="/docs/">Ir a la guía</a>
+          <a
+            class="button"
+            href={ENV.APPSUPP_URL!}
+            data-icon="external"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Soporte
+            <Icon name="external" />
+          </a>
+        </nav>
+      </div>
 
-  <CardGrid>
-    <a class="card-link" href="/docs/">
-      <Card title="Guía" icon="open-book">
-        Cómo conectar RunRunApi y hacer tu primera consulta.
-      </Card>
-    </a>
-    <a class="card-link" href="/get-started/">
-      <Card title="Empezamos" icon="rocket">
-        Credenciales, endpoint, cuota y paginación.
-      </Card>
-    </a>
-    <a class="card-link" href="/mcp/">
-      <Card title="Referencia MCP" icon="server">
-        Herramientas de usuarios, compañías y convocatorias.
-      </Card>
-    </a>
-    <a class="card-link" href="/data/reference/">
-      <Card title="Referencia API" icon="document">
-        Endpoints interactivos para desarrolladores.
-      </Card>
-    </a>
-  </CardGrid>
-</StarlightPage>
+      <section class="suggestions" aria-labelledby="suggestions-title">
+        <h2 id="suggestions-title">Quizás buscabas</h2>
+        <ul class="links">
+          {
+            quickLinks.map(({ label, href, description }) => (
+              <li>
+                <a href={href}>
+                  <span>{label}</span>
+                  <small>{description}</small>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
