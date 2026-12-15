@@ -12,4 +12,6 @@ export const ENV = {
   APPWEB_URL: process.env.APPWEB_URL,
   /** Endpoint de la API & MCP (appapi). */
   APPAPI_URL: process.env.APPAPI_URL,
+  /** Página de soporte. */
+  APPSUPP_URL: process.env.APPSUPP_URL,
 } as const;

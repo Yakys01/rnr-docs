@@ -23,7 +23,7 @@ type FooterLink = { label: string; link: string; external?: boolean };
 const footerLinks: FooterLink[] = [
   { label: 'Guía', link: '/docs/' },
   { label: 'Api Referencia', link: '/reference/' },
-  { label: 'Soporte', link: '/support/' },
+  { label: 'Soporte', link: ENV.APPSUPP_URL!, external: true },
   // Sin fallback a propósito (ver src/constants.ts): si falta la variable, el `!` truena en el build.
   { label: 'Plataforma', link: ENV.APPWEB_URL!, external: true },
   { label: 'Blog', link: `${ENV.APPWEB_URL}/blog`, external: true },

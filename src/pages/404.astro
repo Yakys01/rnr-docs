@@ -5,6 +5,8 @@
  */
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { Card, CardGrid } from "@astrojs/starlight/components";
+
+import { ENV } from "../constants";
 ---
 
 <StarlightPage
@@ -18,7 +20,7 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
       actions: [
         { text: "Volver al inicio", link: "/", icon: "right-arrow" },
         { text: "Ir a la guía", link: "/docs/", icon: "open-book", variant: "minimal" },
-        { text: "Soporte", link: "/support/", variant: "minimal" },
+        { text: "Soporte", link: ENV.APPSUPP_URL!, variant: "minimal" },
       ],
     },
   }}

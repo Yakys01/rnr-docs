@@ -17,7 +17,8 @@ export default defineConfig({
   // Astro emite un HTML con meta refresh por cada entrada.
   redirects: {
     "/empezamos/": "/get-started/",
-    "/soporte/": "/support/",
+    "/soporte/": ENV.APPSUPP_URL,
+    "/support/": ENV.APPSUPP_URL,
     "/chats-humanos/chatgpt/": "/humans/chatgpt/",
     "/chats-humanos/claude/": "/humans/claude/",
     "/chats-humanos/jania/": "/humans/jan/",
@@ -104,7 +105,7 @@ export default defineConfig({
             { label: "Playground", link: "/whatsapp/reference/" },
           ],
         },
-        { label: "Soporte", link: "/support/" },
+        { label: "Soporte", link: ENV.APPSUPP_URL },
       ],
       plugins: [
         starlightThemeNext(),

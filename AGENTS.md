@@ -11,7 +11,7 @@ Astro Starlight docs site for runrunapi (all content in Spanish). Static output;
 
 ## Env
 
-`.env` is required (copy `.env.example`): `PORT`, `APPWEB_URL`, `APPAPI_URL`. `src/constants.ts` is the single reader and deliberately has no fallbacks — a missing var fails its consumer. `dotenv/config` covers Astro; Bun auto-loads `.env` in scripts.
+`.env` is required (copy `.env.example`): `PORT`, `APPWEB_URL`, `APPAPI_URL`, `APPSUPP_URL`. `src/constants.ts` is the single reader and deliberately has no fallbacks — a missing var fails its consumer. `dotenv/config` covers Astro; Bun auto-loads `.env` in scripts.
 
 ## Generated file
 

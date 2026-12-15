@@ -17,7 +17,7 @@ El sidebar se mantiene a mano en `astro.config.mjs`: una página nueva sin entra
 ## Requisitos y entorno
 
 - [Bun](https://bun.sh/) como runtime y gestor de paquetes.
-- Un archivo `.env` (copia de `.env.example`) con `PORT` (dev server), `APPWEB_URL` (plataforma) y `APPAPI_URL` (API & MCP). `src/constants.ts` es el único lector de estas variables y no define fallbacks: si falta una, falla quien la use.
+- Un archivo `.env` (copia de `.env.example`) con `PORT` (dev server), `APPWEB_URL` (plataforma), `APPAPI_URL` (API & MCP) y `APPSUPP_URL` (soporte). `src/constants.ts` es el único lector de estas variables y no define fallbacks: si falta una, falla quien la use.
 
 ## Comandos
 
