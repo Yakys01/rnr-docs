@@ -90,4 +90,4 @@ astro.config.mjs   integraciones, plugins, redirects de rutas antiguas y sidebar
 
 ## Licencia
 
-El código y el contenido de este repositorio pertenecen a RunRunApi. Todavía no se incluye un archivo `LICENSE`; si necesitas reutilizar material, contacta al equipo antes.
+El contenido de la documentación se distribuye bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) y el código del sitio bajo [MIT](https://opensource.org/licenses/MIT). La marca y los logotipos de RunRunApi no están incluidos. Consulta [`LICENSE`](LICENSE) para el detalle.
