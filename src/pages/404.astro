@@ -43,29 +43,25 @@ const styles = `
   color-scheme: light dark;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-brand: "Saira Stencil", var(--font-sans);
-  --bg: #faf9f7;
-  --surface: #ffffff;
-  --text: #1c1917;
-  --muted: #57534e;
-  --border: #e0dbd6;
-  --accent: #c2410c;
-  --accent-hover: #9a3412;
-  --on-accent: #ffffff;
-  --accent-soft: #ffedd5;
+  --bg: light-dark(#faf9f7, #14110f);
+  --surface: light-dark(#ffffff, #1f1a17);
+  --text: light-dark(#1c1917, #fafaf9);
+  --muted: light-dark(#57534e, #a8a29e);
+  --border: light-dark(#e0dbd6, #352f2b);
+  --accent: light-dark(#c2410c, #fb923c);
+  --accent-hover: light-dark(#9a3412, #fdba74);
+  --on-accent: light-dark(#ffffff, #1c1917);
+  --accent-soft: light-dark(#ffedd5, rgba(251, 146, 60, 0.14));
+  --ink-2: #ff4fd8;
+  --ink-3: #4ff8ff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14110f;
-    --surface: #1f1a17;
-    --text: #fafaf9;
-    --muted: #a8a29e;
-    --border: #352f2b;
-    --accent: #fb923c;
-    --accent-hover: #fdba74;
-    --on-accent: #1c1917;
-    --accent-soft: rgba(251, 146, 60, 0.14);
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 *, *::before, *::after {
@@ -103,24 +99,6 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-.brand {
-  justify-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--text);
-  font-family: var(--font-brand);
-  font-size: 1.35rem;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.brand img {
-  display: block;
-  width: 3rem;
-  height: auto;
-}
-
 .hero {
   display: grid;
   justify-items: center;
@@ -136,6 +114,8 @@ h1 {
 }
 
 .code {
+  position: relative;
+  display: inline-block;
   color: var(--accent);
   font-family: var(--font-brand);
   font-size: clamp(5rem, 20vw, 10rem);
@@ -143,7 +123,46 @@ h1 {
   line-height: 0.95;
 }
 
+/* Glitch RGB sobre el 404: dos copias recortadas y desplazadas en saltos.
+ * El texto base conserva el color de acento; las capas usan los tokens del efecto. */
+.code::before,
+.code::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.code::before {
+  color: var(--ink-2);
+  clip-path: inset(0 0 55% 0);
+  animation: fx-glitch-a 2.6s steps(1) infinite;
+}
+
+.code::after {
+  color: var(--ink-3);
+  clip-path: inset(45% 0 0 0);
+  animation: fx-glitch-b 2.6s steps(1) infinite;
+}
+
+@keyframes fx-glitch-a {
+  0%, 12%, 20%, 55%, 100% { transform: translate(0); opacity: 0; }
+  13% { transform: translate(-5px, -2px); opacity: .9; }
+  16% { transform: translate(4px, 1px); opacity: .9; }
+  48% { transform: translate(-3px, 2px); opacity: .9; }
+  51% { transform: translate(2px, -1px); opacity: .9; }
+}
+
+@keyframes fx-glitch-b {
+  0%, 14%, 22%, 60%, 100% { transform: translate(0); opacity: 0; }
+  15% { transform: translate(5px, 2px); opacity: .9; }
+  18% { transform: translate(-4px, -1px); opacity: .9; }
+  52% { transform: translate(3px, -2px); opacity: .9; }
+  56% { transform: translate(-2px, 1px); opacity: .9; }
+}
+
 .title {
+  color: var(--muted);
   font-size: clamp(1.5rem, 4vw, 2.1rem);
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -160,7 +179,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.4rem;
   margin-top: 0.5rem;
 }
 
@@ -168,13 +187,13 @@ h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: 0 1.15rem;
+  min-height: 2rem;
+  padding: 0 0.7rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   background: var(--surface);
   color: var(--text);
-  font-size: 0.95rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-decoration: none;
   transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -220,30 +239,27 @@ h2 {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 1rem 1.5rem;
 }
 
 .links a {
   display: grid;
-  align-content: start;
-  gap: 0.2rem;
-  height: 100%;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--surface);
+  justify-items: center;
+  gap: 0.15rem;
+  text-align: center;
   text-decoration: none;
-  transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.links a:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
+.links a:hover span,
+.links a:focus-visible span {
+  color: var(--accent);
 }
 
 .links span {
+  color: var(--muted);
   font-size: 0.95rem;
   font-weight: 650;
+  transition: color 0.15s ease;
 }
 
 .links small {
@@ -260,12 +276,14 @@ h2 {
 
 @media (prefers-reduced-motion: reduce) {
   .button,
-  .links a {
+  .links span {
     transition: none;
   }
 
-  .links a:hover {
-    transform: none;
+  .code::before,
+  .code::after {
+    animation: none;
+    display: none;
   }
 }
 `;
@@ -281,28 +299,40 @@ h2 {
     <title>Página no encontrada — RunRunApi</title>
     <meta name="description" content="La página que buscas no existe o cambió de dirección." />
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <script is:inline>
+      // Mismo criterio que el ThemeProvider de Starlight: preferencia guardada
+      // por el selector del header y, si está en automático, el sistema.
+      (() => {
+        const media = matchMedia("(prefers-color-scheme: light)");
+        const saved = () => {
+          const value = localStorage.getItem("starlight-theme");
+          return value === "light" || value === "dark" ? value : "";
+        };
+        const apply = () => {
+          document.documentElement.dataset.theme =
+            saved() || (media.matches ? "light" : "dark");
+        };
+        apply();
+        media.addEventListener("change", () => {
+          if (!saved()) apply();
+        });
+        addEventListener("storage", (event) => {
+          if (event.key === "starlight-theme") apply();
+        });
+      })();
+    </script>
     <style is:inline set:html={styles}></style>
   </head>
   <body>
     <main>
-      <a class="brand" href="/" aria-label="RunRunApi, volver al inicio">
-        <picture>
-          <source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)" />
-          <img src="/logo-light.svg" alt="" width="48" height="29" />
-        </picture>
-        <span>RunRunApi</span>
-      </a>
-
       <div class="hero">
         <h1>
-          <span class="code">404</span>
+          <span class="code" data-text="404">404</span>
           <span class="title">Página no encontrada</span>
         </h1>
-        <p class="lead">
-          No encontramos esta página. Puede que la URL haya cambiado o que el enlace esté roto.
-        </p>
+        
         <nav class="actions" aria-label="Acciones">
-          <a class="button primary" href="/">Volver al inicio</a>
+          <a class="button primary" href="/">Inicio</a>
           <a class="button" href="/docs/">Ir a la guía</a>
           <a
             class="button"
