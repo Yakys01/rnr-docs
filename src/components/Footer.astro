@@ -37,7 +37,11 @@ const year = new Date().getFullYear();
     <nav aria-label="Enlaces del sitio">
       {
         footerLinks.map(({ label, link, external }) => (
-          <a href={link}>
+          <a
+            href={link}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+          >
             <span>{label}</span>
             {external && <Icon name="external" />}
           </a>

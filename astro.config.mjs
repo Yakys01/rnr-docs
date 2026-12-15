@@ -108,7 +108,15 @@ export default defineConfig({
             { label: "Playground", link: "/whatsapp/reference/" },
           ],
         },
-        { label: "Soporte", link: ENV.APPSUPP_URL, attrs: { "data-icon": "external" } },
+        {
+          label: "Soporte",
+          link: ENV.APPSUPP_URL,
+          attrs: {
+            "data-icon": "external",
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+        },
       ],
       plugins: [
         starlightThemeNext(),
