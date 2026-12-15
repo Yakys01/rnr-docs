@@ -5,22 +5,22 @@ description: Conecta Claude Code, Codex o cualquier cliente MCP sobre HTTP al MC
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
-Los agentes de código se conectan al servidor MCP de RunRunApi por HTTP: basta declarar la URL y elegir autenticación (OAuth, o un API key de sesión de la REST como Bearer). Claude Code y Codex tienen guía propia; cualquier otro cliente MCP sigue los mismos tres datos: URL, autenticación y listado de herramientas.
+Conecta Claude Code, Codex u otro cliente MCP al servidor de RunRunApi por HTTP con OAuth o Bearer. Cada guía cubre URL, autenticación y herramientas.
 
 ## Configuración general
 
 <CardGrid>
-  <Card title="URL del servidor MCP" icon="link">
-    `https://api.runrunapi.com/mcp`, transport HTTP (no stdio).
+  <Card title="Servidor MCP" icon="link">
+    `https://api.runrunapi.com/mcp`, transporte HTTP (no stdio).
   </Card>
-  <Card title="Autenticación por OAuth y Token" icon="padlock">
-    OAuth para el MCP con remote HTTP server y token Authorization.
+  <Card title="Autenticación" icon="padlock">
+    OAuth o API key de sesión REST como Bearer.
   </Card>
-  <Card title="Construye e implementa datos" icon="notes">
-    Construye tus soluciones personalizadas con nuestro mcp.
+  <Card title="Datos verificados" icon="notes">
+    Construye soluciones personalizadas con el MCP.
   </Card>
-   <Card title="Completa archivos y consulta datos" icon="notes">
-    Trabajo con archivos y completa datos verificados. 
+  <Card title="Archivos y consultas" icon="notes">
+    Completa archivos y consulta datos verificados.
   </Card>
 </CardGrid>
 

@@ -5,22 +5,22 @@ description: Conecta RunRunApi como conector MCP en ChatGPT, Claude o Jan AI.
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
-Los chats humanos (ChatGPT, Claude, Jan AI) consultan RunRunApi como conector MCP remoto: al registrar el servidor, las herramientas quedan disponibles en lenguaje natural. solo en uno de los casos necesitas crdenciales <a href="https://www.runrunapi.com" target="_blank" rel="noopener noreferrer">RunRunApi</a>
+Los chats humanos (ChatGPT, Claude y Jan AI) se conectan a <a href="https://www.runrunapi.com" target="_blank" rel="noopener noreferrer">RunRunApi</a> como conector MCP remoto. Registra la URL, autoriza con OAuth y consulta en lenguaje natural.
 
 ## Configuración general
 
 <CardGrid>
-  <Card title="Mcp y URL de conexion remota" icon="link">
-    `https://api.runrunapi.com/mcp`, con transport HTTP remoto.
+  <Card title="URL del MCP" icon="link">
+    Usa `https://api.runrunapi.com/mcp` con transporte HTTP remoto.
   </Card>
-  <Card title="Credenciales" icon="padlock">
-    Se crean en la plataforma; el chat autoriza con OAuth tu solo conectas.
+  <Card title="Credenciales OAuth" icon="padlock">
+    Se crean en la plataforma; el chat autoriza con OAuth. Tú solo conectas la URL.
   </Card>
-  <Card title="Consulta en lenguaje natural" icon="comment">
-    Consulta datos de personas, empresas y mas, sin escribir código.
+  <Card title="Consulta natural" icon="comment">
+    Pregunta por personas, empresas y más sin escribir código.
   </Card>
-  <Card title="Compatible con varios proveedores de chat IA" icon="random">
-    Conecta el mcp con tu proveedor y empieza a consultar.
+  <Card title="Multi proveedor" icon="random">
+    Compatible con ChatGPT, Claude, Jan AI y otros clientes MCP.
   </Card>
 </CardGrid>
 

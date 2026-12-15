@@ -8,6 +8,20 @@ import lottie from "astro-integration-lottie";
 
 import { ENV } from "./src/constants";
 
+// Inyecta APPAPI_URL en el contenido (texto y bloques de código), donde MDX no
+// puede interpolar expresiones.
+// shortcut: los /index.md que genera starlight-markdown usan el body crudo y conservan la URL literal; resolver en el loader si importa.
+const replaceApiBase = {
+  name: "replace-api-base",
+  enforce: "pre",
+  transform(code, id) {
+    const file = id.split("?")[0];
+    if (!file.includes("/src/content/docs/") || !/\.mdx?$/.test(file)) return;
+    if (!ENV.APPAPI_URL) throw new Error("APPAPI_URL no está definida");
+    return { code: code.replaceAll("https://api.runrunapi.com", ENV.APPAPI_URL), map: null };
+  },
+};
+
 export default defineConfig({
   // Dominio público de la doc: lo usan el sitemap y `starlight-llms-txt` para
   // las URLs absolutas de /llms.txt.
@@ -33,6 +47,7 @@ export default defineConfig({
     "/reference/": "/data/reference/",
   },
   server: { port: ENV.PORT },
+  vite: { plugins: [replaceApiBase] },
   // Passthrough evita la dependencia nativa `sharp`: la media del hero es SVG y
   // no necesita optimización. Si se agregan imágenes raster, instalar sharp.
   image: { service: passthroughImageService() },
