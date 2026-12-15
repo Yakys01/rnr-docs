@@ -58,6 +58,21 @@ export default defineConfig({
     starlight({
       title: "RunRunApi",
       favicon: "/favicon.ico",
+      head: [
+        {
+          tag: "script",
+          attrs: { type: "application/ld+json" },
+          content: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "RunRunApi",
+            url: "https://docs.runrunapi.com/",
+            inLanguage: "es",
+            description:
+              "APIs REST y conector MCP para consultar usuarios, empresas y contratación pública del Perú (SUNAT y OSCE).",
+          }),
+        },
+      ],
       // La 404 propia (src/pages/404.astro) es una página independiente: sin
       // esto Starlight registra además su propia ruta 404 duplicada.
       disable404Route: true,

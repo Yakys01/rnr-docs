@@ -7,16 +7,19 @@ interface Props {
   specUrl: string;
   /** Título de la página (pestaña del navegador; la franja se oculta por CSS). */
   title: string;
+  /** Descripción para SEO y vistas previas. */
+  description: string;
   /** URL del API para el playground; sin ella, Scalar usa la del spec. */
   server?: string;
 }
 
-const { specUrl, title, server } = Astro.props;
+const { specUrl, title, description, server } = Astro.props;
 ---
 
 <StarlightPage
   frontmatter={{
     title,
+    description,
     template: "splash",
     // La referencia no navega como un doc: sin botones prev/next.
     prev: false,

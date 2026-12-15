@@ -1,20 +1,20 @@
 ---
-title: Introducción
+title: Introducción a la API de WhatsApp
 description: Referencia de la API de WhatsApp de RunRunApi — envío encolado con reglas anti-ban.
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
-La API de WhatsApp envía mensajes mediante una cola con reglas anti-ban: cada envío se acepta con `202` y estado `queued`, y se procesa con reintentos e idempotencia. La [referencia interactiva](/whatsapp/reference/) documenta cada endpoint y sus esquemas.
+Envía mensajes de WhatsApp mediante una cola con reglas anti-ban e idempotencia. La [referencia interactiva](/whatsapp/reference/) documenta endpoints y esquemas.
 
 ## Configuración general
 
 <CardGrid>
   <Card title="Autenticación e idempotencia" icon="padlock">
-    Cabecera `Authorization: Bearer <token>` con el token de sesión que entrega la plataforma, igual que la API de Datos. La cabecera opcional `idempotency-key` evita que un reintento duplique el mensaje.
+    Token Bearer y clave de idempotencia.
   </Card>
-  <Card title="Cola y estados" icon="list">
-    Cada envío responde `202` con estado `queued` y se procesa con reintentos. Estados: `queued`, `sending`, `sent`, `failed`, `cancelled`.
+  <Card title="Cola y estados" icon="list-format">
+    Envíos en cola con reintentos automáticos.
   </Card>
 </CardGrid>
 
@@ -27,5 +27,8 @@ La API de WhatsApp envía mensajes mediante una cola con reglas anti-ban: cada e
 | **Números** | Verificación en lote (`/whatsapp/check`) y foto de perfil. |
 | **Grupos** | Foto de grupo (`/whatsapp/groups/photo`). |
 | **Registro** | Log de mensajes (`/whatsapp/log`). |
+
+- El token es el mismo de la API de Datos.
+- Estados: `queued`, `sending`, `sent`, `failed`, `cancelled`.
 
 Abre el [Playground](/whatsapp/reference/) para probar cada ruta con tu token.

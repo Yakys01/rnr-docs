@@ -13,7 +13,7 @@ Herramientas por código OSCE, con paginación (`limit`/`offset`) y filtros opci
 
 ## get_convocatory — "Consultar convocatoria"
 
-- **Descripción**: obtiene el detalle completo de una convocatoria o invitación por código: cabecera, items, adjudicaciones, contratos, contratos directos, postulaciones y pronunciamientos. Vista integral del proceso; un proceso puede anularse, retrotraerse o postergarse, así que puede reflejar datos incompletos o nulos según lo publicado.
+- **Descripción**: obtiene el detalle completo de una convocatoria o invitación por código: cabecera, ítems, adjudicaciones, contratos, contratos directos, postulaciones y pronunciamientos. Vista integral del proceso; un proceso puede anularse, retrotraerse o postergarse, así que puede reflejar datos incompletos o nulos según lo publicado.
 - **Input**: `code` (string, código de convocatoria OSCE) + paginación + fecha (opcional).
 - **Output**: ficha (objeto).
 - **Lectura pura** (`readOnlyHint`).

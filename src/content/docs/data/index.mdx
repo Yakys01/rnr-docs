@@ -1,20 +1,20 @@
 ---
-title: Introducción
+title: Introducción a la API de Datos
 description: Referencia de la API de Datos de RunRunApi — personas, empresas y contratación pública del Perú.
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
-La API de Datos de RunRunApi expone por HTTP consultas sobre personas (DNI), empresas (RUC) y contratación pública del Perú (SUNAT y OSCE). La [referencia interactiva](/data/reference/) documenta cada endpoint con sus parámetros, esquemas de respuesta y un playground para probarlo.
+Consulta por HTTP personas (DNI), empresas (RUC) y contratación pública del Perú (SUNAT y OSCE). La [referencia interactiva](/data/reference/) documenta cada endpoint con parámetros, respuestas y playground.
 
 ## Configuración general
 
 <CardGrid>
   <Card title="Endpoint y autenticación" icon="link">
-    `https://api.runrunapi.com` con la cabecera `Authorization: Bearer <token>`. Cómo obtener el token está en [Empezamos](/get-started/).
+    URL base y autenticación Bearer.
   </Card>
   <Card title="Formato y paginación" icon="document">
-    JSON. Los listados usan `limit`/`offset` y filtros `year`, `month`, `day`.
+    Respuestas JSON con paginación y filtros.
   </Card>
 </CardGrid>
 
@@ -28,8 +28,7 @@ La API de Datos de RunRunApi expone por HTTP consultas sobre personas (DNI), emp
 | **Contratos** | Detalle de convocatorias y contratos OSCE por código. |
 | **Ubicaciones** | Resolución de códigos ubigeo. |
 
-:::note
-El mismo token sirve para la API de Datos y el MCP.
-:::
+- El token se obtiene en [Empezamos](/get-started/).
+- El mismo token sirve para la API de Datos y el MCP.
 
 Abre el [Playground](/data/reference/) para probar cada ruta con tu token.

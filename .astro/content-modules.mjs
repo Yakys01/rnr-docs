@@ -7,6 +7,7 @@ export default new Map([
 ["src/content/docs/agents/other-providers.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fagents%2Fother-providers.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/data/index.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fdata%2Findex.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/docs/index.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fdocs%2Findex.mdx&astroContentModuleFlag=true")],
+["src/content/docs/get-started.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fget-started.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/humans/chatgpt.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fhumans%2Fchatgpt.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/humans/claude.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fhumans%2Fclaude.mdx&astroContentModuleFlag=true")],
 ["src/content/docs/humans/index.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=src%2Fcontent%2Fdocs%2Fhumans%2Findex.mdx&astroContentModuleFlag=true")],

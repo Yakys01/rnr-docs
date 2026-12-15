@@ -3,34 +3,34 @@ title: Empezamos
 description: Cómo conectarte al MCP de RunRunApi — endpoint, autenticación, cuota y paginación.
 ---
 
-Esta guia te ayudara a introducirte de manera general en las integraciones tanto para profesionales que desen integrar nuestro mcp en su agente de IA favorito, y tambien para desarrolladores que buscan soluciones personalizadas.
+Esta guía te ayudará a introducirte de manera general en las integraciones, tanto para profesionales que desean integrar nuestro MCP en su agente de IA favorito como para desarrolladores que buscan soluciones personalizadas.
 
 ## Profesionales
 
 Para integrar las consultas en tus agentes IA favoritos hay varias opciones desde propietarias y abiertas (open source).
 
-1. Crea tu cuenta en <a href="https://www.runrunapi.com" target="_blank" rel="noopener noreferrer">RunRunApi</a> no hace falta crear credenciales.
-2. Si usas chats como [ChatGpt](/humans/chatgpt/) o [Claude](/humans/claude/) puedes ir a  directamente a la guia.
-3. Con la guia, dicha integracion es por OAuth. 
+1. Crea tu cuenta en <a href="https://www.runrunapi.com" target="_blank" rel="noopener noreferrer">RunRunApi</a>: no hace falta crear credenciales.
+2. Si usas chats como [ChatGPT](/humans/chatgpt/) o [Claude](/humans/claude/), puedes ir directamente a la guía.
+3. Con la guía, dicha integración es por OAuth. 
 
 Si deseas usar un cliente abierto que ejecuta modelos en local puedes usar [Jan IA (recomendado)](/humans/jan) u otros proveedores locales puedes consultar en [otros proveedores](/humans/other-providers/).
 
 ## Desarrolladores
 
-Para implementaciones Apis Rest:
+Para implementaciones de API REST:
 
 1. Obtén tus credenciales en la plataforma: <a href="https://www.runrunapi.com" target="_blank" rel="noopener noreferrer">RunRunApi</a>.
 2. Prueba tu credencial con:
 ```ts
 curl 'https://api.runrunapi.com/session/check?token=your_token'
 ```
-2. Opcionalmente puedes probar tu token en [Api Datos Referencia](/data/reference/) .
-3. Consulta todos los endpoints en [Api Datos Referencia](/data/reference/) .
+3. Opcionalmente puedes probar tu token en [API Datos Referencia](/data/reference/).
+4. Consulta todos los endpoints en [API Datos Referencia](/data/reference/).
 
-Para integraciones MCP en chat personalizados:
+Para integraciones MCP en chats personalizados:
 
 1. Obtén tus credenciales en la plataforma: <a href="https://www.runrunapi.com" target="_blank" rel="noopener noreferrer">RunRunApi</a>.
-2. Consulta datos de nuestro mcp con la siguiente estructura:.
+2. Consulta datos de nuestro MCP con la siguiente estructura:
 ```ts
 const response = await fetch("https://api.runrunapi.com/mcp", {
     method: "POST",
@@ -54,16 +54,16 @@ const response = await fetch("https://api.runrunapi.com/mcp", {
 
   return JSON.parse(line.slice(5));
 ```
-3. Para mas informacion puedes consultar [MCP Referencia](/mcp).
+3. Para más información puedes consultar [MCP Referencia](/mcp/).
 
 
 **Nota:** El token obtenido en credenciales es compatible tanto para Apis Rest como para MCP.
 
 
-#### Consideranciones tecnicas
+#### Consideraciones técnicas
 
-- Solo `tools/call` descuenta cuota; el handshake y `tools/list` no consumen. Exceder los limites de tu plan o recarga responde HTTP 429 con error.
-- Hay operacienes que realizan listado estas comparten el mismo convenio de paginación y fechas:
+- Solo `tools/call` descuenta cuota; el handshake y `tools/list` no consumen. Exceder los límites de tu plan o recargar responde HTTP 429 con error.
+- Las operaciones que realizan listados comparten el mismo convenio de paginación y fechas:
 
 | Campo | Tipo | Descripción |
 |---|---|---|
