@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "bun run scripts/fetch-spec.ts && astro build",
+    "build": "astro build",
     "check-types": "astro check",
     "preview": "astro preview",
     "astro": "astro"

@@ -35,7 +35,7 @@ El dev server queda disponible en el puerto definido en `PORT` (por defecto `432
 | --- | --- |
 | `PORT` | Puerto del dev server de Astro. |
 | `APPWEB_URL` | URL de la plataforma (appweb). |
-| `APPAPI_URL` | Endpoint de la API & MCP; se usa para descargar el OpenAPI. |
+| `APPAPI_URL` | Endpoint de la API & MCP; se usa como `server` en la referencia Scalar. |
 | `APPSUPP_URL` | URL de la página de soporte. |
 
 `src/constants.ts` es el único lector de estas variables y no define fallbacks: si falta una, falla quien la use.
@@ -46,19 +46,15 @@ El dev server queda disponible en el puerto definido en `PORT` (por defecto `432
 | --- | --- |
 | `bun install` | Instala dependencias. |
 | `bun run dev` | Dev server en `PORT`. |
-| `bun run build` | Build de producción en `dist/`. Ejecuta `fetch-spec.ts` antes de Astro. |
+| `bun run build` | Build de producción en `dist/`. |
 | `bun run check-types` | Verificación de tipos con `astro check` (no hay tests ni linter). |
-| `bun run scripts/fetch-spec.ts` | Descarga solo el snapshot de OpenAPI a `public/openapi.json`. |
 
-`scripts/fetch-spec.ts` baja el spec desde `${APPAPI_URL}/openapi/json`, le inyecta los links de la docs (`x-scalar-links`) y lo guarda en `public/openapi.json` (gitignoreado). Si el API no responde, reutiliza el último snapshot local; el build solo falla si no existe ninguno. **No edites `public/openapi.json`**: los cambios van en el script.
-
-> `dev` no descarga el spec automáticamente. Si necesitas refrescarlo, corre `bun run scripts/fetch-spec.ts` antes de levantar el servidor.
+Las specs OpenAPI son archivos versionados: `public/runrunapi.json` (API de Datos) y `public/whatsappapi.json` (API de WhatsApp). Se actualizan manualmente cuando cambia la API.
 
 ## Estructura del proyecto
 
 ```text
-public/            estáticos del sitio (imgs/ de las guías, svgs, lottie, openapi.json generado)
-scripts/           fetch-spec.ts (snapshot del OpenAPI)
+public/            estáticos del sitio (imgs/ de las guías, svgs, lottie, specs OpenAPI)
 src/constants.ts   lectura centralizada de variables de entorno
 src/content/docs/  contenido (.md/.mdx) en español
   agents/          guías para agentes de código
