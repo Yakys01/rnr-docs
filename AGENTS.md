@@ -10,7 +10,7 @@ Astro Starlight docs site for runrunapi (all content in Spanish). Static output;
 
 ## Env
 
-`.env` is required (copy `.env.example`): `PORT`, `APPWEB_URL`, `APPAPI_URL`, `APPSUPP_URL`. `src/constants.ts` is the single reader and deliberately has no fallbacks — a missing var fails its consumer. `dotenv/config` covers Astro; Bun auto-loads `.env` in scripts.
+Required env vars (copy `.env.example`): `PORT`, `APPWEB_URL`, `APPAPI_URL`, `APPSUPP_URL`. `src/constants.ts` is the single reader and fails with a clear error listing any missing vars. In Cloudflare Workers Builds, define them under **Settings → Build → Build variables and secrets** (runtime variables are not injected into the build). `dotenv/config` covers Astro; Bun auto-loads `.env` in scripts.
 
 ## API specs
 
@@ -26,5 +26,6 @@ The OpenAPI specs are versioned in `public/runrunapi.json` (Data API) and `publi
 ## Quirks
 
 - Image service is `passthroughImageService` (no native sharp). Only the SVG hero exists today; install sharp before adding raster images.
+- Deploy is static assets only: `wrangler.jsonc` publishes `./dist` with no Astro adapter. Keep it so Cloudflare does not auto-configure SSR.
 - `src/styles/global.css` bridges Scalar's CSS variables to Starlight tokens — Scalar ignores `data-theme`, so theme tweaks for the reference page go there.
 - tsconfig extends `astro/tsconfigs/strict`.
